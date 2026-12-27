@@ -142,7 +142,7 @@ const night=()=>{
 const cv=$('#sky'),G=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!G)return;
 const N=innerWidth<700?15000:34000,STARS=innerWidth<700?700:1500;
 const VS=`#version 300 es
-precision highp float;in vec4 a;in vec4 st;out vec4 nx;out float al;
+precision highp float;in vec4 a;in vec4 st;out vec4 nx;out float al;out float rg;
 uniform float T,dt,ph,Rs,pr,stir,born;uniform vec2 win,hole,mid;uniform vec4 ms;uniform float slope;
 float S(float a,float b,float x){return smoothstep(a,b,x);}
 mat2 rot(float t){float c=cos(t),s=sin(t);return mat2(c,s,-s,c);}
@@ -177,9 +177,9 @@ void main(){float star=float(gl_VertexID<${STARS}),far=fract(a.w*7.31);
  // spring back, and get stirred by the pointer
  vec2 o=st.xy,v=st.zw,q=P+o,d=q-ms.xy;float R=${innerWidth<700?70:120}.;float f=exp(-dot(d,d)/(R*R))*stir;vec2 n=d/max(length(d),4.);
  vec2 acc=-o*15.-v*3.1+f*(n*1050.+vec2(-n.y,n.x)*700.+ms.zw*9.);v+=acc*dt;o+=v*dt;nx=vec4(o,v);
- al=min(1.,A*(1.+min(length(v)*.0016,.8)));q=P+o;gl_Position=vec4(q.x/win.x*2.-1.,1.-q.y/win.y*2.,0.,1.);gl_PointSize=max(1.,z*pr*1.35);}`;
+ al=min(1.,A*(1.+min(length(v)*.0016,.8)));rg=1.-star;q=P+o;gl_Position=vec4(q.x/win.x*2.-1.,1.-q.y/win.y*2.,0.,1.);gl_PointSize=max(1.,z*pr*(1.35+.9*rg));}`;
 const FS=`#version 300 es
-precision mediump float;in float al;out vec4 o;void main(){vec2 p=gl_PointCoord-.5;float a=al*smoothstep(.5,.18,length(p));o=vec4(vec3(a),1.);}`;
+precision mediump float;in float al;in float rg;out vec4 o;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=al*smoothstep(.5,.18,d);float halo=al*smoothstep(.5,.0,d)*.4*rg;vec3 c=mix(vec3(1.),vec3(.62,.84,1.),rg);o=vec4(c*(core+halo),1.);}`;
 const P=G.createProgram();for(const[t,c]of[[G.VERTEX_SHADER,VS],[G.FRAGMENT_SHADER,FS]]){const x=G.createShader(t);G.shaderSource(x,c);G.compileShader(x);if(!G.getShaderParameter(x,G.COMPILE_STATUS))throw Error(G.getShaderInfoLog(x));G.attachShader(P,x)}
 G.transformFeedbackVaryings(P,['nx'],G.INTERLEAVED_ATTRIBS);G.linkProgram(P);if(!G.getProgramParameter(P,G.LINK_STATUS))throw Error(G.getProgramInfoLog(P));G.useProgram(P);
 const U=new Proxy({},{get:(o,k)=>o[k]??=G.getUniformLocation(P,k)}),la=G.getAttribLocation(P,'a'),ls=G.getAttribLocation(P,'st');
