@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loki games</title>
+<meta name="claude:search" content="Loki is a minimalist black catalogue of browser games: Serpentine, Freeline, Katana Kona and Ice Lake. It opens on a black hole with a glowing ring, drawn from thousands of star particles that flow away from the cursor like liquid. Below is a grid or list of colour covers with search, type filters and sorting; pressing a cover opens that game to play. A game portal, launcher or arcade, space theme.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#a0a0a0;--line:#2a2a2a;--pad:clamp(16px,2.6vw,40px);--ease:cubic-bezier(.2,.9,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#000}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.45 "Host Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:500;line-height:1;letter-spacing:-.045em;margin:0}
+p,ul{margin:0;padding:0;list-style:none}a{color:inherit}
+button,input,select{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}button{cursor:pointer}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+header,main,footer{position:relative}
+.go{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:22px;background:#fff;color:#000;font-weight:500;text-decoration:none;transition:transform .4s var(--ease)}
+.go:hover{transform:scale(1.05)}.go:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<style>
+header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px var(--pad);mix-blend-mode:difference;color:#fff;pointer-events:none}
+header>*{pointer-events:auto}
+header a{text-decoration:none;font-weight:500;line-height:44px}header .logo{font-size:26px;font-weight:600;letter-spacing:-.06em}header nav{display:flex;gap:26px}header nav a:hover,header button:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
+.logo,#find{transition:opacity .3s,visibility .3s}.top .logo,.top #find{opacity:0;visibility:hidden}header button{display:flex;align-items:center;gap:10px;height:44px;font-weight:500}
+</style>
+<header><a class="logo" href="#top">Loki</a><nav><button id="find" type="button">Search<svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l4.4 4.4"/></svg></button><a href="#games">Games</a></nav></header>
+
+<main id="top">
+<style>
+#open{height:100svh;min-height:600px;max-height:1300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 var(--pad) clamp(34px,9svh,96px)}
+h1{font-size:clamp(52px,6vw,92px);font-weight:600;letter-spacing:-.06em}
+#open p{color:var(--soft);font-size:clamp(17px,1.4vw,20px);margin-top:12px}
+#open .box{width:min(430px,100%);margin-top:clamp(22px,3.6svh,36px);text-align:left}
+#open #hits{font-size:16px;min-height:44px;line-height:44px;margin-top:6px}#hits a{color:#fff;font-weight:500;margin:0 9px;text-underline-offset:5px}
+.nogl #open{height:auto;min-height:0;padding-top:120px}
+</style>
+<section id="open" aria-label="Loki"><h1>Loki</h1><p>A small universe of browser games</p>
+    <form class="box" id="form" role="search"><input id="q" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="What we playin?" aria-label="Search games"><button aria-label="Show games"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5"/></svg></button></form>
+    <p id="hits" aria-live="polite"></p></section>
+
+<style>
+.box{display:flex;align-items:center;height:60px;border-radius:30px;background:#fff;color:#000;padding:0 8px 0 24px;gap:12px}
+.box input{flex:1;height:100%;font-size:17px;outline:0}.box input::placeholder{color:#6b6b6b;opacity:1}
+.box:focus-within{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+.box button{width:44px;height:44px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;transition:transform .4s var(--ease)}.box button:hover{transform:scale(1.08)}
+.types{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:10px}
+.types button{height:44px;color:var(--soft);font-weight:500;transition:color .2s;white-space:nowrap}
+.types button sup{font-size:12px;margin-left:3px;font-weight:400;line-height:0}
+.types button:hover,.types [aria-pressed=true]{color:var(--ink)}
+.types span{background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;padding-bottom:5px;transition:background-size .45s var(--ease)}.types [aria-pressed=true] span{background-size:100% 2px}
+@media(max-width:600px){.types{gap:0 18px}}
+#games{min-height:100svh;padding:88px var(--pad) 90px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 28px;margin-bottom:22px}
+.bar .types{margin:0;justify-content:flex-start}
+.tools{display:flex;align-items:center;gap:18px}
+.tools label{display:flex;align-items:center;color:var(--soft)}
+.tools select{height:44px;padding:0 6px;font-weight:500;font-size:16px;color:var(--ink);cursor:pointer;background:#000;border-radius:8px}
+.view{display:flex;gap:2px}.view button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:#8a8a8a}.view [aria-pressed=true]{color:#fff;background:#222}
+#list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px clamp(14px,1.6vw,24px)}
+#list li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 16px}
+.pic{grid-column:1/-1;display:block;width:100%;height:auto;aspect-ratio:4/3.3;object-fit:cover;border-radius:14px;background:#161616}
+.hit{position:absolute;inset:0;border-radius:14px;z-index:1}
+#list .go{background:#222;color:#fff;transition:background .2s,color .2s}#list li:hover .go{background:#fff;color:#000;transform:none}
+.nm{display:none;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.035em;line-height:1.1}
+.kind{line-height:1.35}.kind span{display:block;color:var(--soft)}
+.soon{color:var(--soft);padding:0 4px;line-height:44px}
+#list.rows{grid-template-columns:minmax(0,1fr);gap:0}
+#list.rows li{grid-template-columns:148px minmax(0,1.2fr) minmax(0,1fr) 84px;gap:0 28px;padding:14px 0;border-top:1px solid var(--line)}
+#list.rows li:last-child{border-bottom:1px solid var(--line)}
+.rows .pic{grid-column:auto;aspect-ratio:4/3}.rows .nm{display:block}.rows .soon{text-align:center}
+#gpu{color:var(--soft);margin-top:36px;max-width:34em}
+#none{padding:12vh 0;max-width:22em}#none h2{font-size:clamp(28px,3.6vw,52px);margin-bottom:16px}#none button{margin-top:24px}
+@media(max-width:1180px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#list{grid-template-columns:minmax(0,1fr)}#list.rows li{grid-template-columns:88px minmax(0,1fr) auto;gap:2px 14px}.rows .kind{grid-column:2;grid-row:2;font-size:14px}.rows .kind span{display:none}.rows .pic{grid-row:1/3}.rows .nm{align-self:end}.rows .go,.rows .soon{grid-column:3;grid-row:1/3}.rows .go{padding:0 16px}.tools{width:100%;justify-content:space-between}}
+</style>
+<section id="games" aria-label="All games">
+  <div class="bar"><div class="types" data-types></div><div class="tools"><label>Sort<select id="sort"><option value="name">Name</option><option value="type">Type</option></select></label>
+    <div class="view" role="group" aria-label="View"><button id="v-grid" aria-label="Grid" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.6"/><rect x="10" y="1" width="7" height="7" rx="1.6"/><rect x="1" y="10" width="7" height="7" rx="1.6"/><rect x="10" y="10" width="7" height="7" rx="1.6"/></svg></button><button id="v-rows" aria-label="List" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14"/></svg></button></div></div></div>
+  <ul id="list"></ul>
+  <p id="gpu" hidden>This browser has no WebGPU, so the games may not start. Try a current Chrome, Edge or Safari.</p>
+  <div id="none" hidden><h2></h2><p></p><button class="go" type="button">Show all games</button></div>
+</section>
+</main>
+
+<style>
+footer{height:100svh;min-height:560px;padding:88px var(--pad) 28px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+footer h2{font-size:clamp(34px,4.6vw,72px);max-width:7em}
+.nogl footer{height:auto;min-height:0;gap:60px}
+</style>
+<footer id="end"><h2>More games are on the way</h2></footer>
+
+<script>
+{
+/* ---------- the catalogue: add a game here. play:'' shows it as coming soon ---------- */
+const TYPES=['Racing','Sport','Arcade','Shooter'];
+const GAMES=[
+ {name:'Ice Lake',type:'Racing',kind:'Supercars on ice',img:'img/i1.jpg',play:'https://claude.ai/artifact/DDknZCZF2osaWvweMfVquL',words:'car cars supercar race racing drift drifting ice snow winter lake night speed driving auto'},
+ {name:'Serpentine',type:'Sport',kind:'Road bike race',img:'img/s1.jpg',play:'https://claude.ai/artifact/GuXdUiMfw7oYeppswhmSar',words:'bike bicycle cycling road race racing downhill speed alps coast sequoia mountain drift'},
+ {name:'Freeline',type:'Sport',kind:'Freestyle snowboarding',img:'img/f1.jpg',play:'https://claude.ai/artifact/QYSW2XQkbGdoz976CjNyqa',words:'snow snowboard snowboarding winter jump trick tricks flip mountain ski freestyle'},
+ {name:'Katana Kona',type:'Arcade',kind:'Fruit slicing',img:'img/k1.jpg',play:'https://claude.ai/artifact/1AWLjyjzisFfjju2qqtqRM',words:'fruit ninja slice slicing cut katana sword samurai dojo watermelon pineapple mango reflex'}];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let type='All',query='',sort='name',view='grid';
+try{view=localStorage.getItem('loki-view')==='rows'?'rows':'grid'}catch(e){}
+const text=g=>`${g.name} ${g.type} ${g.kind} ${g.words}`.toLowerCase();
+const found=(t=type)=>GAMES.filter(g=>(t==='All'||g.type===t)&&query.toLowerCase().split(/\s+/).filter(Boolean).every(w=>text(g).split(' ').some(x=>x.startsWith(w))));
+const link=(g,cls,inner)=>`<a class="${cls}" href="${g.play}" target="_blank" rel="noopener"${inner?'':` aria-label="Play ${g.name}"`}>${inner}</a>`;
+$('#list').innerHTML=GAMES.map(g=>`<li>${g.play?link(g,'hit',''):''}<img class="pic" src="${g.img}" width="1210" height="1000" alt="${g.name}"><h3 class="nm">${g.name}</h3><p class="kind">${g.kind}<span>${g.type}</span></p>${g.play?'<span class="go" aria-hidden="true">Play</span>':'<span class="soon">Soon</span>'}</li>`).join('');
+const items=$$('#list li');
+const show=()=>{const f=found();
+ $$('[data-types]').forEach(b=>b.innerHTML=['All',...TYPES].map(t=>`<button type="button" data-type="${t}" aria-pressed="${t===type}"><span>${t}</span><sup>${found(t).length}</sup></button>`).join(''));
+ items.forEach((li,i)=>li.hidden=!f.includes(GAMES[i]));
+ [...f].sort((a,b)=>(sort==='type'?a.type.localeCompare(b.type):0)||a.name.localeCompare(b.name)).forEach(g=>$('#list').append(items[GAMES.indexOf(g)]));
+ $('#list').className=view==='rows'?'rows':'';$('#v-grid').setAttribute('aria-pressed',view==='grid');$('#v-rows').setAttribute('aria-pressed',view==='rows');
+ const why=query?`Nothing found for “${query}”`:`No ${type.toLowerCase()} games yet`;
+ $('#none').hidden=!!f.length;$('#none h2').textContent=why;$('#none p').textContent=query?'Try another word, or look through everything.':'They will show up here as soon as the first one is ready.';
+ if(!query)$('#hits').textContent='';else if(!f.length)$('#hits').textContent=why;else $('#hits').innerHTML=f.map(g=>g.play?link(g,'',g.name):g.name).join('')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(b){type=b.dataset.type;show();$(`[data-type="${type}"]`).focus({preventScroll:true})}});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();show()});
+$('#form').addEventListener('submit',e=>{e.preventDefault();$('#q').blur();$('#games').scrollIntoView()});
+const seek=()=>{$('#top').scrollIntoView();$('#q').focus({preventScroll:true});$('#q').select()};
+$('#find').onclick=seek;$('#sort').onchange=e=>{sort=e.target.value;show()};
+for(const v of['grid','rows'])$('#v-'+v).onclick=()=>{view=v;show();try{localStorage.setItem('loki-view',v)}catch(e){}};
+$('#none button').onclick=()=>{query='';$('#q').value='';type='All';show()};
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();seek()}});
+const noGpu=()=>$('#gpu').hidden=false;navigator.gpu?navigator.gpu.requestAdapter().then(a=>a||noGpu(),noGpu):noGpu();
+show();
+
+/* ---------- the sky: every star is a particle on a spring, so the whole picture moves like liquid ---------- */
+let sky=null;
+const night=()=>{
+const cv=$('#sky'),G=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!G)return;
+const N=innerWidth<700?15000:34000,STARS=innerWidth<700?700:1500;
+const VS=`#version 300 es
+precision highp float;in vec4 a;in vec4 st;out vec4 nx;out float al;
+uniform float T,dt,ph,Rs,pr,stir,born;uniform vec2 win,hole,mid;uniform vec4 ms;uniform float slope;
+float S(float a,float b,float x){return smoothstep(a,b,x);}
+mat2 rot(float t){float c=cos(t),s=sin(t);return mat2(c,s,-s,c);}
+float lum;
+// orbit in a tilted disk; light from its far side is bent over and under the shadow
+vec2 orbit(float t){float r=1.5+3.1*pow(a.x,1.75);float th=a.y*6.2832+t*1.5*pow(r,-1.5);
+ if(a.w<.075){lum=1.5;float q=a.y*6.2832+t*.5;return vec2(cos(q),sin(q))*(1.1+.035*a.x);}
+ if(a.w>.955){r=4.4+4.5*a.x*a.x;th=a.y*6.2832+t*.25;lum=.5;}
+ float c=cos(th),q=sin(th);if(a.w>.955)return r*vec2(c,-q*(.35+a.z*.45));
+ lum=(.4+.8*S(3.4,1.5,r))*(1.-.5*c);
+ // far side: its light climbs over the shadow and hugs it as an arc; a thinner copy runs underneath
+ if(q>0.){if(a.w>.82){lum*=S(.12,.6,q);return vec2(c,q)*(1.15+.09*(r-1.5));}
+  float R=mix(r,1.24+(r-1.5)*.4,pow(q,.42));lum*=1.+.35*q;return vec2(c,-q*mix(.55,1.,q))*R;}
+ lum*=1.3;return vec2(r*c,-r*q*.17+(a.z-.5)*.06*r);}
+void main(){float star=float(gl_VertexID<${STARS}),far=fract(a.w*7.31);
+ vec2 room=win+80.;vec2 field=vec2(a.x,a.y)*room;field=mod(field+vec2(T*(1.+far*5.),-slope*(.05+far*.22)),room)-40.;
+ vec2 P;float A,z=1.;float down=ph>2.?1.-S(a.z*.5,a.z*.5+.5,ph-2.):0.;
+ float gather=ph>2.?1.-down:born;
+ {// the hole bends the light of the stars behind it too
+  float k=ph>2.?ph-2.:1.-S(.0,.7,ph);k*=ph>2.?1.:born;k*=S(-.9,-.1,hole.y/win.y);vec2 v=field-hole;float b=max(length(v),1.);field=hole+v/b*(b+sqrt(b*b+4.*Rs*Rs*1.7*k))*.5;}
+ if(star>.5){P=field;A=.25+.75*pow(a.z,3.);A*=.75+.25*sin(T*(1.+a.w*2.)+a.x*40.);z=.7+a.z*a.z*1.3;}
+ else{vec2 o=orbit(T);float l=lum;vec2 H=hole+rot(-.3)*(o*Rs)+vec2(sin(T*.7+a.x*9.+o.y*2.),cos(T*.6+a.y*20.))*Rs*.012;
+  // along the ribbon of cards
+  float u=fract(a.y+T*.008*(.4+a.z))*2.-1.;float L=length(win)*.62;float e=(a.x<.5?-1.:1.)*(1.-pow(a.w,.35)*.6+pow(a.z,6.)*.9);
+  vec2 B=mid+rot(-.44)*vec2(u*L,e*(win.y*.2+u*u*win.y*.42)+sin(u*9.+T*.5+a.z*6.)*14.);
+  float m1=S(a.z*.45,a.z*.45+.55,min(ph,1.)),m2=S(a.w*.5,a.w*.5+.5,clamp(ph-1.,0.,1.));
+  float keep=step(a.z,.05);
+  if(ph>2.){P=mix(field,H,gather);A=l*(.22+.78*a.z*a.z)*gather*gather;}
+  else{H=mix(field,H,S(a.z*.5,a.z*.5+.5,born));vec2 M=mix(H,B,m1);M+=normalize(H-hole+.01)*sin(m1*3.14)*(60.+260.*a.w);P=mix(M,field,m2);
+   A=mix(mix(l*(.22+.78*a.z*a.z)*mix(.3,1.,born),step(a.z,.42)*.5,m1),keep*.3,m2);}
+  z=.62+.75*a.w*a.w+.35*l*.5;}
+ // spring back, and get stirred by the pointer
+ vec2 o=st.xy,v=st.zw,q=P+o,d=q-ms.xy;float R=${innerWidth<700?70:120}.;float f=exp(-dot(d,d)/(R*R))*stir;vec2 n=d/max(length(d),4.);
+ vec2 acc=-o*15.-v*3.1+f*(n*1050.+vec2(-n.y,n.x)*700.+ms.zw*9.);v+=acc*dt;o+=v*dt;nx=vec4(o,v);
+ al=min(1.,A*(1.+min(length(v)*.0016,.8)));q=P+o;gl_Position=vec4(q.x/win.x*2.-1.,1.-q.y/win.y*2.,0.,1.);gl_PointSize=max(1.,z*pr*1.35);}`;
+const FS=`#version 300 es
+precision mediump float;in float al;out vec4 o;void main(){vec2 p=gl_PointCoord-.5;float a=al*smoothstep(.5,.18,length(p));o=vec4(vec3(a),1.);}`;
+const P=G.createProgram();for(const[t,c]of[[G.VERTEX_SHADER,VS],[G.FRAGMENT_SHADER,FS]]){const x=G.createShader(t);G.shaderSource(x,c);G.compileShader(x);if(!G.getShaderParameter(x,G.COMPILE_STATUS))throw Error(G.getShaderInfoLog(x));G.attachShader(P,x)}
+G.transformFeedbackVaryings(P,['nx'],G.INTERLEAVED_ATTRIBS);G.linkProgram(P);if(!G.getProgramParameter(P,G.LINK_STATUS))throw Error(G.getProgramInfoLog(P));G.useProgram(P);
+const U=new Proxy({},{get:(o,k)=>o[k]??=G.getUniformLocation(P,k)}),la=G.getAttribLocation(P,'a'),ls=G.getAttribLocation(P,'st');
+const seed=new Float32Array(N*4).map(()=>Math.random()),fix=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,fix);G.bufferData(G.ARRAY_BUFFER,seed,G.STATIC_DRAW);
+const S2=[0,1].map(()=>{const b=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,b);G.bufferData(G.ARRAY_BUFFER,N*16,G.DYNAMIC_COPY);const v=G.createVertexArray();G.bindVertexArray(v);G.enableVertexAttribArray(ls);G.vertexAttribPointer(ls,4,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,fix);G.enableVertexAttribArray(la);G.vertexAttribPointer(la,4,G.FLOAT,false,0,0);G.bindVertexArray(null);return{b,v}});G.bindBuffer(G.ARRAY_BUFFER,null);
+const tf=G.createTransformFeedback();G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.clearColor(0,0,0,1);
+let w=0,h=0,n=0,mx=-999,my=-999,px=-999,py=-999,vx=0,vy=0,stir=0,on=false;
+if(!calm){addEventListener('pointermove',e=>{if(!on){px=e.clientX;py=e.clientY}mx=e.clientX;my=e.clientY;on=true},{passive:true});addEventListener('pointerdown',e=>{px=mx=e.clientX;py=my=e.clientY;on=true},{passive:true});
+ for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerType!=='mouse')on=false});root.addEventListener('pointerleave',()=>on=false)}
+sky=(dt,T,ph,hole,Rs,mid,out)=>{const d=Math.min(devicePixelRatio||1,2),W=root.clientWidth,H=innerHeight;if(w!==Math.round(W*d)||h!==Math.round(H*d)){w=cv.width=Math.round(W*d);h=cv.height=Math.round(H*d);G.viewport(0,0,w,h)}
+ if(dt){vx+=((mx-px)/dt-vx)*.35;vy+=((my-py)/dt-vy)*.35}px=mx;py=my;stir+=((on?1:0)-stir)*.12;const c=v=>Math.max(-1400,Math.min(1400,v));
+ G.clear(G.COLOR_BUFFER_BIT);G.uniform1f(U.T,calm?40:T+40);G.uniform1f(U.dt,calm?0:Math.min(dt,.034));G.uniform1f(U.ph,ph);G.uniform1f(U.Rs,Rs);G.uniform1f(U.pr,d);G.uniform1f(U.stir,stir);G.uniform1f(U.born,calm?1:Math.min(1,Math.max(0,(T-.2)/2.6)));
+ G.uniform2f(U.win,W,H);G.uniform2f(U.hole,hole[0],hole[1]);G.uniform2f(U.mid,mid[0],mid[1]);G.uniform4f(U.ms,mx,my,c(vx),c(vy));G.uniform1f(U.slope,calm?0:scrollY);
+ const A=S2[n],B=S2[n^=1];G.bindVertexArray(A.v);G.bindTransformFeedback(G.TRANSFORM_FEEDBACK,tf);G.bindBufferBase(G.TRANSFORM_FEEDBACK_BUFFER,0,B.b);G.beginTransformFeedback(G.POINTS);G.drawArrays(G.POINTS,0,N);G.endTransformFeedback();G.bindBufferBase(G.TRANSFORM_FEEDBACK_BUFFER,0,null);G.bindTransformFeedback(G.TRANSFORM_FEEDBACK,null);G.bindVertexArray(null)};
+};
+/* the black hole scrolls away with the first screen over an even field of stars, and gathers again at the end */
+const S=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},opening=$('#open'),end=$('#end');
+let prev=0,time=0;const loop=now=>{requestAnimationFrame(loop);now/=1000;const dt=prev?Math.min(.05,now-prev):0;prev=now;
+ const H=innerHeight,W=root.clientWidth,or=opening.getBoundingClientRect(),er=end.getBoundingClientRect(),foot=er.top<H*.98;
+ root.classList.toggle('top',or.bottom>H*.5);if(document.hidden||!sky)return;
+ const hole=foot?[er.left+er.width/2,er.top+er.height*.52]:[or.left+or.width/2,or.top+or.height*(W<600?.33:.35)],Rs=Math.min(H*.094,W*.122)*(foot?1.25:1);
+ sky(dt,time+=dt,foot?2.001+S(.98,.3,er.top/H):0,hole,Rs,[W/2,H/2],0)};
+try{night()}catch(e){console.error(e);sky=null}if(!sky)root.classList.add('nogl');requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
