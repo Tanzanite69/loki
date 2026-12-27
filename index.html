@@ -115,7 +115,7 @@ try{view=localStorage.getItem('loki-view')==='rows'?'rows':'grid'}catch(e){}
 const text=g=>`${g.name} ${g.type} ${g.kind} ${g.words}`.toLowerCase();
 const found=(t=type)=>GAMES.filter(g=>(t==='All'||g.type===t)&&query.toLowerCase().split(/\s+/).filter(Boolean).every(w=>text(g).split(' ').some(x=>x.startsWith(w))));
 const link=(g,cls,inner)=>`<a class="${cls}" href="${g.play}" target="_blank" rel="noopener"${inner?'':` aria-label="Play ${g.name}"`}>${inner}</a>`;
-$('#list').innerHTML=GAMES.map(g=>`<li>${g.play?link(g,'hit',''):''}<img class="pic" src="${g.img}" width="1210" height="1000" alt="${g.name}"><h3 class="nm">${g.name}</h3><p class="kind">${g.kind}<span>${g.type}</span></p>${g.play?'<span class="go" aria-hidden="true">Play</span>':'<span class="soon">Soon</span>'}</li>`).join('');
+$('#list').innerHTML=GAMES.map(g=>`<li>${g.play?link(g,'hit',''):''}<img class="pic" src="${g.img}" width="1210" height="1000" loading="lazy" decoding="async" alt="${g.name}"><h3 class="nm">${g.name}</h3><p class="kind">${g.kind}<span>${g.type}</span></p>${g.play?'<span class="go" aria-hidden="true">Play</span>':'<span class="soon">Soon</span>'}</li>`).join('');
 const items=$$('#list li');
 const show=()=>{const f=found();
  $$('[data-types]').forEach(b=>b.innerHTML=['All',...TYPES].map(t=>`<button type="button" data-type="${t}" aria-pressed="${t===type}"><span>${t}</span><sup>${found(t).length}</sup></button>`).join(''));
@@ -189,7 +189,7 @@ const tf=G.createTransformFeedback();G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);
 let w=0,h=0,n=0,mx=-999,my=-999,px=-999,py=-999,vx=0,vy=0,stir=0,on=false;
 if(!calm){addEventListener('pointermove',e=>{if(!on){px=e.clientX;py=e.clientY}mx=e.clientX;my=e.clientY;on=true},{passive:true});addEventListener('pointerdown',e=>{px=mx=e.clientX;py=my=e.clientY;on=true},{passive:true});
  for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerType!=='mouse')on=false});root.addEventListener('pointerleave',()=>on=false)}
-sky=(dt,T,ph,hole,Rs,mid,out)=>{const d=Math.min(devicePixelRatio||1,2),W=root.clientWidth,H=innerHeight;if(w!==Math.round(W*d)||h!==Math.round(H*d)){w=cv.width=Math.round(W*d);h=cv.height=Math.round(H*d);G.viewport(0,0,w,h)}
+sky=(dt,T,ph,hole,Rs,mid,out)=>{const d=Math.min(devicePixelRatio||1,innerWidth<700?1.5:2),W=root.clientWidth,H=innerHeight;if(w!==Math.round(W*d)||h!==Math.round(H*d)){w=cv.width=Math.round(W*d);h=cv.height=Math.round(H*d);G.viewport(0,0,w,h)}
  if(dt){vx+=((mx-px)/dt-vx)*.35;vy+=((my-py)/dt-vy)*.35}px=mx;py=my;stir+=((on?1:0)-stir)*.12;const c=v=>Math.max(-1400,Math.min(1400,v));
  G.clear(G.COLOR_BUFFER_BIT);G.uniform1f(U.T,calm?40:T+40);G.uniform1f(U.dt,calm?0:Math.min(dt,.034));G.uniform1f(U.ph,ph);G.uniform1f(U.Rs,Rs);G.uniform1f(U.pr,d);G.uniform1f(U.stir,stir);G.uniform1f(U.born,calm?1:Math.min(1,Math.max(0,(T-.2)/2.6)));
  G.uniform2f(U.win,W,H);G.uniform2f(U.hole,hole[0],hole[1]);G.uniform2f(U.mid,mid[0],mid[1]);G.uniform4f(U.ms,mx,my,c(vx),c(vy));G.uniform1f(U.slope,calm?0:scrollY);
